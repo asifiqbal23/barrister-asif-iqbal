@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANSI to Unicode Bangla Converter — keeps English as English | Asif's Bangla</title>
+<meta name="description" content="Free Bangla converter: paste old ANSI Bangla text, or mixed Bangla and English text, and get clean Unicode Bangla. English words stay English. Works in your browser; nothing is uploaded.">
+<meta name="keywords" content="ANSI to Unicode converter, Bangla converter, Bangla Unicode converter, ANSI Bangla to Unicode, বাংলা কনভার্টার, এএনএসআই থেকে ইউনিকোড">
+<link rel="canonical" href="https://asifiqbal23.github.io/barrister-asif-iqbal/fonts/converter/">
+<meta name="theme-color" content="#173e34">
+<meta property="og:title" content="ANSI to Unicode Bangla Converter — keeps English as English">
+<meta property="og:description" content="Paste old ANSI or mixed Bangla/English text and get clean Unicode Bangla. Free, private, in your browser.">
+<meta property="og:url" content="https://asifiqbal23.github.io/barrister-asif-iqbal/fonts/converter/">
+<meta property="og:image" content="https://asifiqbal23.github.io/barrister-asif-iqbal/fonts/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Asif's Bangla Converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://asifiqbal23.github.io/barrister-asif-iqbal/fonts/converter/","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"description":"Converts ANSI Bangla text to Unicode while keeping English words in English."}</script>
+<style>
+@font-face{font-family:"ABU";src:url(../webfonts/AsifsBanglaUnicode-Regular.woff2?v=1.3) format("woff2");font-display:swap}
+@font-face{font-family:"ABU";src:url(../webfonts/AsifsBanglaUnicode-Bold.woff2?v=1.3) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"AB";src:url(../webfonts/AsifsBangla-Regular.woff2?v=1.3) format("woff2");font-display:swap}
+:root{--g:#173e34;--g2:#245c4d;--ink:#1d2421;--muted:#5d6a65;--line:#d9e0dc;--bg:#f7f5f0}
+*{box-sizing:border-box}body{margin:0;font-family:"ABU",serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.6}
+header{background:var(--g);color:#fff}.bar{max-width:1100px;margin:auto;display:flex;gap:20px;align-items:center;justify-content:space-between;padding:16px 22px;flex-wrap:wrap}
+.bar a{color:#fff;text-decoration:none}.logo{font-weight:700;letter-spacing:.08em;font-size:15px}nav a{margin-left:18px;font-size:15px;opacity:.9}
+.hero{background:var(--g);color:#fff;padding:26px 22px 60px}.hero .in{max-width:1100px;margin:auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.1;margin:.1em 0 .2em}.lede{max-width:760px;opacity:.92}
+main{max-width:1100px;margin:-36px auto 0;padding:0 22px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;margin-bottom:22px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:800px){.cols{grid-template-columns:1fr}nav{display:none}}
+label{font-weight:700;color:var(--g);display:block;margin-bottom:6px}
+textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:8px;padding:14px;font-size:20px;line-height:1.6;resize:vertical;background:#fffefb;color:var(--ink)}
+#inp{font-family:"ABU",serif}#out{font-family:"ABU",serif}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}
+button{font:inherit;font-size:16px;font-weight:700;padding:11px 20px;border-radius:6px;border:0;background:var(--g);color:#fff;cursor:pointer}
+button.s{background:#fff;color:var(--g);border:1.5px solid var(--g)}
+.hint{color:var(--muted);font-size:15px}.ok{color:var(--g2);font-weight:700;font-size:15px;min-height:1.4em}
+h2{color:var(--g);margin:0 0 8px;font-size:26px}ul{margin:6px 0 0;padding-left:20px}
+footer{background:var(--g);color:#cfd9d4;font-size:14px;padding:22px;text-align:center}footer a{color:#fff}
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="logo" href="../../">AI&nbsp; BARRISTER ASIF IQBAL</a>
+<nav aria-label="Main"><a href="../../#profile">Profile</a><a href="../../inheritance/">Calculator</a><a href="../">Bangla Font</a><a href="./" aria-current="page">Converter</a><a href="../../#contact">Contact</a></nav></div></header>
+<section class="hero"><div class="in">
+<h1>Bangla Converter · বাংলা কনভার্টার</h1>
+<p class="lede">Paste old ANSI Bangla text, or text that mixes Bangla and English, and get clean Unicode Bangla. English words stay English. Everything happens in your browser; nothing is uploaded.</p>
+</div></section>
+<main>
+<section class="card">
+ <div class="cols">
+  <div><label for="inp">1. Paste your text</label>
+   <textarea id="inp" spellcheck="false" placeholder="Paste here…"></textarea>
+   <p class="hint">Old ANSI Bangla looks like English letters here (for example “Avgvi †mvbvi evsjv”). That is normal.</p></div>
+  <div><label for="out">2. Unicode result</label>
+   <textarea id="out" spellcheck="false" readonly></textarea>
+   <div class="ok" id="msg" aria-live="polite"></div></div>
+ </div>
+ <div class="btns">
+  <button id="go">Convert</button>
+  <button class="s" id="copy">Copy result</button>
+  <button class="s" id="ex">Try an example</button>
+  <button class="s" id="clr">Clear</button>
+ </div>
+</section>
+<section class="card">
+ <h2>Good to know</h2>
+ <ul>
+  <li>Only the old ANSI Bangla parts are converted. Unicode Bangla and English are left as they are.</li>
+  <li>Numbers follow the word before them: “Section 302” stays English, “ফেব্রুয়ারি ২০২৬” becomes Bangla.</li>
+  <li>For whole Word files, use the Word tool in the <a href="../">Asif's Bangla</a> download kit: it converts every file and keeps your formatting.</li>
+  <li>Text copied from <b>scanned</b> PDFs is not real text (it is a picture), so no converter can fix it; use an OCR tool that reads Bangla first.</li>
+ </ul>
+</section>
+</main>
+<footer>© 2026 Barrister Asif Iqbal, Advocate, Supreme Court of Bangladesh · Made as a hobby, free for everyone · <a href="../">Asif's Bangla font</a> · <a href="../../">Portfolio</a></footer>
+<script src="asif-bangla-core.js?v=1.3"></script>
+<script>
+(function(){
+ var inp=document.getElementById('inp'),out=document.getElementById('out'),msg=document.getElementById('msg');
+ function conv(){var t=inp.value;var r=AsifBangla.convertMixed(t);out.value=r;var n=0;t.split('\n').forEach(function(l){AsifBangla.planParagraph(l).forEach(function(x){if(x.kind==='ansi')n++;});});msg.textContent=t.trim()?(n?'Converted '+n+' ANSI Bangla part(s).':'No ANSI Bangla found; text is unchanged.'):'';}
+ document.getElementById('go').onclick=conv;
+ inp.addEventListener('input',function(){clearTimeout(inp._t);inp._t=setTimeout(conv,250);});
+ document.getElementById('copy').onclick=function(){out.select();try{navigator.clipboard.writeText(out.value);}catch(e){document.execCommand('copy');}msg.textContent='Copied.';};
+ document.getElementById('clr').onclick=function(){inp.value='';out.value='';msg.textContent='';};
+ document.getElementById('ex').onclick=function(){inp.value='Avgvi bvg Avwmd BKevj| I am an Advocate of the Supreme Court of Bangladesh.\nKvh©µg Pj‡Q Section 302 Gi Aax‡b, Writ Petition No. 1234 of 2025 GLb ïbvwbi A‡c¶vq|\n‡deªæqvwi 2026 mv‡j GKwU bZzb Overtime bxwZgvjv nq|';conv();};
+})();
+</script>
+</body>
+</html>
