@@ -46,7 +46,7 @@ Monetary estate less funeral/burial expense, unpaid dower and the three debt amo
 
 Inheritance shares use arbitrary-precision rational arithmetic. Money is allocated by largest remainders, reconciling individual/group amounts to the net estate. A one-minor-unit difference between equal heirs is a rounding assignment, not an extra legal right. Decimal percentages and land values are approximations of the exact fractions.
 
-Land is entered **net of applicable obligations and bequests**; monetary obligations are not deducted again from land. One acre is 43,560 square feet; square yard is 9 square feet; the displayed marla/pole is 272.25 square feet and kanal 5,445 square feet. Local variants need the custom unit. One decimal/shotok is 435.6 square feet. Metric conversion uses the exact international foot definition.
+Land is entered **net of applicable obligations and bequests**; monetary obligations are not deducted again from land. One acre is 43,560 square feet; square yard is 9 square feet; the displayed marla/pole is 272.25 square feet and kanal 5,445 square feet. Local variants need the custom unit. One decimal/shotok is 435.6 square feet. Katha is taken as 720 square feet and bigha as 20 katha (14,400 square feet, 33 decimals); regional variants need the custom unit. Metric conversion uses the exact international foot definition.
 
 ## Sources and originality
 

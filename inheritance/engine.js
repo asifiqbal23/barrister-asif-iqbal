@@ -185,7 +185,7 @@ function allocateMoney(result){
  if(groups.reduce((a,g)=>a+g.total,0n)!==minor)throw Error('Currency reconciliation failed.');
  return {minor,subcent,groups};
 }
-const units={sqft:F(1),sqyd:F(9),sqm:F(1562500,145161),sqin:F(1,144),sqcm:F(625,580644),acre:F(43560),pole:F(1089,4),marla:F(1089,4),kanal:F(5445),decimal:F(2178,5)};
+const units={sqft:F(1),sqyd:F(9),sqm:F(1562500,145161),sqin:F(1,144),sqcm:F(625,580644),acre:F(43560),pole:F(1089,4),marla:F(1089,4),kanal:F(5445),decimal:F(2178,5),katha:F(720),bigha:F(14400)};
 function land(area,unit,customFactor=1){if(!units[unit]&&unit!=='custom')throw Error('Select an area unit.');const factor=unit==='custom'?decimal(customFactor):units[unit];if(factor.cmp(0)<=0)throw Error('Custom unit size must be greater than zero.');return decimal(area).mul(factor);}
 function converted(areaSqft,share,unit,customFactor=1){const factor=unit==='custom'?decimal(customFactor):units[unit];if(!factor)throw Error('Unknown output unit');return areaSqft.mul(share).div(factor);}
 const api={Fraction,F,decimal,fraction,normalise,calculate,estate,allocateMoney,units,land,converted,KEYS,DISTANT,AGNATES,SPECIAL};
