@@ -3,10 +3,11 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const E=require('../engine'),BD=require('../bangladesh'),S=require('../scenarios'),REF=require('../references');
 const branch=(parent,boys,girls)=>({parent,boys,girls});
 function calc(heirs,branches,extra={}){return BD.calculate({method:'hanafi',radd:'auto',cash:'120000',heirs,bd:{orphans:branches.length?'yes':'no',era:'after',branches},...extra},E);}
-const shares=r=>Object.fromEntries(r.rows.map(x=>[x.key,x.share.str()]));
+const shares=r=>{const o={};for(const x of r.rows){const k=x.key.replace(/^(bd-branch-\d+)-[mf]$/,'$1');o[k]=o[k]?o[k].add(x.share):x.share;}return Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v.str()]));};
+const branchRows=(r,i)=>r.rows.filter(x=>x.key.startsWith('bd-branch-'+i+'-'));
 function conserved(r){assert.equal(r.status,'ok',JSON.stringify(r.messages));assert.equal(r.rows.reduce((a,x)=>a.add(x.share),r.remainder).str(),'1');const m=E.allocateMoney(r);assert.equal(m.groups.reduce((a,x)=>a+x.total,0n),m.minor);}
 test('s4: surviving son and one predeceased-son branch divide by parent, not grandchildren',()=>{
- const r=calc({son:1},[branch('son',2,1)]);conserved(r);assert.deepEqual(shares(r),{son:'1/2','bd-branch-1':'1/2'});const b=r.rows[1];assert.equal(b.beneficiaryCount,3);assert.equal(b.each,null);assert.equal(b.collective,true);
+ const r=calc({son:1},[branch('son',2,1)]);conserved(r);assert.deepEqual(shares(r),{son:'1/2','bd-branch-1':'1/2'});const [m,f]=branchRows(r,1);assert.equal(m.count,2);assert.equal(m.each.str(),'1/5');assert.equal(f.count,1);assert.equal(f.each.str(),'1/10');
 });
 test('two predeceased sons with unequal family sizes get equal branch totals',()=>{
  const r=calc({},[branch('son',3,0),branch('son',1,0)]);conserved(r);assert.deepEqual(shares(r),{'bd-branch-1':'1/2','bd-branch-2':'1/2'});assert.equal(r.rows[1].each.str(),'1/2');
@@ -32,8 +33,8 @@ test('radd and husband are handled in same notional family',()=>{
 test('estate debts/dower and bequest are deducted once before statutory allocation',()=>{
  const r=calc({wives:1,son:1},[branch('son',1,1)],{cash:'100000',dower:'10000',otherDebt:'10000',funeral:'5000',will:'1/3'});conserved(r);assert.equal(r.estate.net.str(),'50000');assert.equal(shares(r)['bd-branch-1'],'7/16');assert.ok(r.legalRefs.includes('bdDower'));
 });
-test('small money and land preserve branch rather than inventing per-person shares',()=>{
- const r=calc({son:1},[branch('son',1,1)],{cash:'0.01'});conserved(r);const b=r.rows.find(x=>x.collective);assert.equal(E.converted(E.land('12','decimal'),b.share,'decimal').str(),'6');assert.equal(b.each,null);
+test('small money and land divide a mixed branch 2:1 within the branch total',()=>{
+ const r=calc({son:1},[branch('son',1,1)],{cash:'0.01'});conserved(r);const [m,f]=branchRows(r,1);assert.equal(E.converted(E.land('12','decimal'),m.each,'decimal').str(),'4');assert.equal(E.converted(E.land('12','decimal'),f.each,'decimal').str(),'2');
 });
 test('ordinary Bangladesh case has no s4 override',()=>{
  const r=calc({wives:1,son:2,daughter:1},[]);conserved(r);assert.equal(r.section4,undefined);assert.deepEqual(shares(r),shares(E.calculate({heirs:{wives:1,son:2,daughter:1},method:'hanafi'})));
@@ -60,8 +61,14 @@ test('scenario entry point cannot bypass Bangladesh gates',()=>{
  const r=S.run({jurisdiction:'bangladesh',method:'hanafi',heirs:{son:1},bd:{orphans:'no'},special:{missing:true}},E);assert.equal(r.kind,'ordinary');assert.equal(r.result.status,'review');assert.ok(r.result.refs.includes('bdMissing'));
 });
 test('statutory row cites both parent-share principle and statute',()=>{
- const r=calc({son:1},[branch('daughter',1,1)]),ids=REF.forRow(r.rows.find(x=>x.collective),r);assert.ok(ids.includes('q411'));assert.ok(ids.includes('bd'));assert.ok(ids.includes('bdOverride'));assert.ok(ids.includes('bdGuide'));for(const id of r.legalRefs)assert.ok(REF.sources[id]?.url);
+ const r=calc({son:1},[branch('daughter',1,1)]),ids=REF.forRow(r.rows.find(x=>x.kind==='statutory branch'),r);assert.ok(ids.includes('q411'));assert.ok(ids.includes('bd'));assert.ok(ids.includes('bdOverride'));assert.ok(ids.includes('bdGuide'));for(const id of r.legalRefs)assert.ok(REF.sources[id]?.url);
 });
 test('bounded family matrix conserves share totals and monetary rounding',()=>{
- for(let sons=0;sons<3;sons++)for(let daughters=0;daughters<3;daughters++)for(const parent of ['son','daughter'])for(const withParents of [false,true]){const r=calc({son:sons,daughter:daughters,wives:1,...(withParents?{father:1,mother:1}:{})},[branch(parent,2,1)],{cash:'1000.01'});conserved(r);assert.ok(r.rows.every(x=>x.share.cmp(0)>=0));assert.equal(r.rows.filter(x=>x.collective).length,1);}
+ for(let sons=0;sons<3;sons++)for(let daughters=0;daughters<3;daughters++)for(const parent of ['son','daughter'])for(const withParents of [false,true]){const r=calc({son:sons,daughter:daughters,wives:1,...(withParents?{father:1,mother:1}:{})},[branch(parent,2,1)],{cash:'1000.01'});conserved(r);assert.ok(r.rows.every(x=>x.share.cmp(0)>=0));const br=branchRows(r,1);assert.equal(br.length,2);assert.equal(br[0].each.str(),br[1].each.mul(E.F(2)).str());}
+});
+
+test('mixed branch: grandsons take twice granddaughters within the parent share',()=>{
+ const r=calc({wives:1,son:1,daughter:1},[branch('son',1,2)]);conserved(r);
+ const [m,f]=branchRows(r,1);const tot=m.share.add(f.share);assert.equal(tot.str(),r.rows.find(x=>x.key==='son').each.str());
+ assert.equal(m.each.str(),f.each.mul(E.F(2)).str());
 });
