@@ -52,9 +52,10 @@ function calculate(input,E){
   const mixed=b.boys&&b.girls,units=2*b.boys+b.girls;
   const split=mixed?' Within the branch the total is divided in the Hanafi ratio: each grandson takes twice each granddaughter, as among the owner’s own children.':count>1?' The branch children are all of one sex, so they share the branch total equally.':' This branch has one living child, who receives the whole branch share.';
   const splitBn=mixed?' শাখার ভেতরে হানাফি অনুপাতে ভাগ: প্রত্যেক নাতি পাবেন প্রত্যেক নাতনির দ্বিগুণ, যেমন মূল ব্যক্তির নিজের সন্তানদের মধ্যে।':count>1?' শাখার সব সন্তান একই লিঙ্গের, তাই তাঁরা শাখার অংশ সমান ভাগ পাবেন।':' এই শাখায় একজন জীবিত সন্তান থাকায় তিনিই শাখার সম্পূর্ণ অংশ পাবেন।';
+  const bnNum=x=>String(x).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
   const add=(suffix,n,weight,en,bn)=>{if(!n)return;const portion=E.F(weight*n,units);const sh=share.mul(portion);result.rows.push({key:'bd-branch-'+b.index+suffix,baseKey:b.parent,labelEn:en,labelBn:bn,count:n,share:sh,each:sh.div(n),fixed:fixed.mul(portion),kind:'statutory branch',reason:base+split,reasonBn:baseBn+splitBn});};
-  add('-m',b.boys,2,`Branch ${b.index}: son${b.boys>1?'s':''} of predeceased ${pEn}`,`শাখা ${b.index}: আগে মৃত ${pBn} ছেলে`);
-  add('-f',b.girls,1,`Branch ${b.index}: daughter${b.girls>1?'s':''} of predeceased ${pEn}`,`শাখা ${b.index}: আগে মৃত ${pBn} মেয়ে`);
+  add('-m',b.boys,2,`Branch ${b.index}: son${b.boys>1?'s':''} of predeceased ${pEn}`,`শাখা ${bnNum(b.index)}: আগে মৃত ${pBn} ছেলে`);
+  add('-f',b.girls,1,`Branch ${b.index}: daughter${b.girls>1?'s':''} of predeceased ${pEn}`,`শাখা ${bnNum(b.index)}: আগে মৃত ${pBn} মেয়ে`);
   result.statutoryBranches.push({index:b.index,parent:b.parent,boys:b.boys,girls:b.girls,share});
  }
  result.legalRefs.push('bd','bdOverride','bdTiming');
