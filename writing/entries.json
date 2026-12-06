@@ -1,6 +1,14 @@
 [
   {
     "type": "Practice note",
+    "title": "AI in Bangladesh: what the law requires today",
+    "publisher": "Asif Iqbal",
+    "date": "7 December 2026",
+    "description": "Profiling and automated decisions under the Personal Data Protection Act, 2026, the draft National AI Policy 2026–2030, and practical steps for businesses using AI.",
+    "url": "writing/ai-law-bangladesh.html"
+  },
+  {
+    "type": "Practice note",
     "title": "Personal data protection in Bangladesh: what businesses must do now",
     "publisher": "Asif Iqbal",
     "date": "7 December 2026",
