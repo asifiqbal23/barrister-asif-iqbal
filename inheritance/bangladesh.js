@@ -1,6 +1,6 @@
 /* Bangladesh statutory overlay. No foreign judgment is treated as Bangladesh law.
- * Section 4 determines a branch total. A multi-child branch is deliberately not
- * reported as an equal per-person award or as an unverified 2:1 statutory award.
+ * Section 4 determines a branch total. Within a mixed branch the total is divided
+ * in the Hanafi ratio, each male twice each female (owner's decision, Dec 2026).
  */
 (function(root){
 'use strict';
@@ -45,17 +45,21 @@ function calculate(input,E){
   if(live[key])result.rows.push({...r,count:live[key],share:r.each.mul(live[key]),fixed:r.fixed.div(r.count).mul(live[key]),reason:r.reason+' This is the allocation to surviving children after including the section 4 branches.'});
  }
  for(const b of parsed){
-  const parent=originalRows.find(r=>r.key===b.parent),share=parent.each,count=b.boys+b.girls;
-  const en=`Branch ${b.index}: children of predeceased ${b.parent}`;
-  const bn=`শাখা ${b.index}: আগে মৃত ${b.parent==='son'?'ছেলের':'মেয়ের'} সন্তান`;
-  const reason=`MFLO 1961, section 4: this predeceased ${b.parent} would receive ${share.str()} if alive in the notional family. That total passes to this branch’s ${count} living child(ren), not to the predeceased parent’s spouse or other heirs. ${count>1?'This is a collective branch award. The division within the branch has not been determined.':'This branch has one living child, who receives the whole branch share.'}`;
-  const reasonBn=`মুসলিম পারিবারিক আইন অধ্যাদেশ, ১৯৬১-এর ধারা ৪: আগে মৃত ${b.parent==='son'?'ছেলে':'মেয়ে'} জীবিত ধরা হলে তাঁর অংশ হতো ${share.str()}। এই মোট অংশ শাখার ${count} জন জীবিত সন্তানের জন্য; আগে মৃত ব্যক্তির স্বামী/স্ত্রী বা অন্য ওয়ারিশের জন্য নয়। ${count>1?'এটি শাখার সম্মিলিত বরাদ্দ। শাখার ভেতরে ব্যক্তিগত ভাগ নির্ধারণ করা হয়নি।':'এই শাখায় একজন জীবিত সন্তান থাকায় তিনিই শাখার সম্পূর্ণ অংশ পাবেন।'}`;
-  result.rows.push({key:'bd-branch-'+b.index,baseKey:b.parent,labelEn:en,labelBn:bn,count:1,beneficiaryCount:count,collective:count>1,share,each:count>1?null:share,fixed:parent.fixed.div(parent.count),kind:'statutory branch',reason,reasonBn});
+  const parent=originalRows.find(r=>r.key===b.parent),share=parent.each,count=b.boys+b.girls,fixed=parent.fixed.div(parent.count);
+  const pEn=b.parent,pBn=b.parent==='son'?'ছেলের':'মেয়ের';
+  const base=`MFLO 1961, section 4: this predeceased ${pEn} would receive ${share.str()} if alive in the notional family. That total passes to this branch’s ${count} living child(ren), not to the predeceased parent’s spouse or other heirs.`;
+  const baseBn=`মুসলিম পারিবারিক আইন অধ্যাদেশ, ১৯৬১-এর ধারা ৪: আগে মৃত ${b.parent==='son'?'ছেলে':'মেয়ে'} জীবিত ধরা হলে তাঁর অংশ হতো ${share.str()}। এই মোট অংশ শাখার ${count} জন জীবিত সন্তানের জন্য; আগে মৃত ব্যক্তির স্বামী/স্ত্রী বা অন্য ওয়ারিশের জন্য নয়।`;
+  const mixed=b.boys&&b.girls,units=2*b.boys+b.girls;
+  const split=mixed?' Within the branch the total is divided in the Hanafi ratio: each grandson takes twice each granddaughter, as among the owner’s own children.':count>1?' The branch children are all of one sex, so they share the branch total equally.':' This branch has one living child, who receives the whole branch share.';
+  const splitBn=mixed?' শাখার ভেতরে হানাফি অনুপাতে ভাগ: প্রত্যেক নাতি পাবেন প্রত্যেক নাতনির দ্বিগুণ, যেমন মূল ব্যক্তির নিজের সন্তানদের মধ্যে।':count>1?' শাখার সব সন্তান একই লিঙ্গের, তাই তাঁরা শাখার অংশ সমান ভাগ পাবেন।':' এই শাখায় একজন জীবিত সন্তান থাকায় তিনিই শাখার সম্পূর্ণ অংশ পাবেন।';
+  const add=(suffix,n,weight,en,bn)=>{if(!n)return;const portion=E.F(weight*n,units);const sh=share.mul(portion);result.rows.push({key:'bd-branch-'+b.index+suffix,baseKey:b.parent,labelEn:en,labelBn:bn,count:n,share:sh,each:sh.div(n),fixed:fixed.mul(portion),kind:'statutory branch',reason:base+split,reasonBn:baseBn+splitBn});};
+  add('-m',b.boys,2,`Branch ${b.index}: son${b.boys>1?'s':''} of predeceased ${pEn}`,`শাখা ${b.index}: আগে মৃত ${pBn} ছেলে`);
+  add('-f',b.girls,1,`Branch ${b.index}: daughter${b.girls>1?'s':''} of predeceased ${pEn}`,`শাখা ${b.index}: আগে মৃত ${pBn} মেয়ে`);
   result.statutoryBranches.push({index:b.index,parent:b.parent,boys:b.boys,girls:b.girls,share});
  }
  result.legalRefs.push('bd','bdOverride','bdTiming');
  result.section4=true;result.notionalRows=originalRows;
- result.notes.push('Section 4 branch totals are calculated by representing each eligible predeceased son or daughter once. Branches are not pooled by the number of grandchildren. Multi-child branch totals are not per-person awards.');
+ result.notes.push('Section 4 branch totals are calculated by representing each eligible predeceased son or daughter once. Branches are not pooled by the number of grandchildren. Within a mixed branch each grandson takes twice each granddaughter.');
  if(result.rows.reduce((s,r)=>s.add(r.share),result.remainder).cmp(1)!==0)throw Error('Section 4 share conservation failed.');
  return result;
 }

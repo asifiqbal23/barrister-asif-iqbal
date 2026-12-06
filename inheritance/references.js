@@ -43,7 +43,7 @@ function windowSafeDistant(key){return ['ds','dd','sds','sdd','dss','dsd','dds',
 function forRow(row,result){
  const key=row.baseKey||row.key.split('#')[0],refs=new Set();
  if(result.jurisdiction==='bangladesh')refs.add('bdPersonal');
- if(result.section4){refs.add('bd');refs.add('bdOverride');if(row.collective)refs.add('bdGuide');}
+ if(result.section4){refs.add('bd');refs.add('bdOverride');if(row.kind==='statutory branch')refs.add('bdGuide');}
  if(['husband','wives','ms'].includes(key))refs.add('q412');
  if(['mother','father','son','daughter','ss','sd','sss','ssd'].includes(key))refs.add('q411');
  if(['fb','fs','pb','ps'].includes(key))refs.add('q4176');
